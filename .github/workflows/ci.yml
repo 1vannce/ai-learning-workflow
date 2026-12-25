@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to a PR stops its older run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      # The files for each tool point to shared prompts in skills/ and agents/.
+      - name: Check that every named prompt file exists
+        run: |
+          paths=$(git ls-files '*.md' | xargs -d '\n' grep -hoE '`(skills|agents)/[A-Za-z0-9_./-]+`' | tr -d '`' | sort -u)
+          if [ -z "$paths" ]; then
+            echo "::error::No prompt paths found, so this check looks at nothing"
+            exit 1
+          fi
+          failed=0
+          for path in $paths; do
+            if [ ! -e "$path" ]; then
+              echo "::error::$path is named in a Markdown file but does not exist"
+              failed=1
+            fi
+          done
+          exit $failed

@@ -48,3 +48,9 @@ Because Copilot, Codex, and Claude Code do not expose one shared message-event
 API, this protocol is provider-neutral rather than a guaranteed automatic
 background hook. When the provider supports session hooks, use them to
 automate the same behavior; otherwise append the blocks as part of each turn.
+
+## Changing this repository
+
+- Name branches `<type>/<short-slug>` with a Conventional Commits type, for example `docs/fix-links`. Never start one with `claude/` or another tool name, also in a cloud session that suggests one.
+- CI checks that every `skills/` and `agents/` path named in a Markdown file
+  exists.
